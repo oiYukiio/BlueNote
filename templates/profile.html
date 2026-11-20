@@ -1,0 +1,97 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — BlueNote</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="profile-page">
+
+    <header class="profile-header">
+        <a href="{% url 'home' %}" class="back-link">← Back to dashboard</a>
+        <div class="logo">
+            <div class="logo-icon">B</div>
+            <span>BlueNote<span class="dot">.</span></span>
+        </div>
+    </header>
+
+    <main class="profile-container">
+
+        <div class="profile-title">
+            <span class="welcome-label">ACCOUNT SETTINGS</span>
+            <h1>My Profile<span>.</span></h1>
+            <p>Manage your personal information.</p>
+        </div>
+
+        <section class="profile-card">
+
+            <div class="profile-cover"></div>
+
+            <div class="profile-user">
+                <div class="profile-big-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div>
+                    <h2>{{ request.user.username }}</h2>
+                    <p>{{ request.user.email|default:"No email added" }}</p>
+                </div>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <h3>Personal information</h3>
+            <p class="profile-description">
+                Update your account details below.
+            </p>
+
+            <form method="POST" class="profile-form">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="profile-field">
+                        <label>{{ field.label }}</label>
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="field-error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="add-button">
+                    Save changes
+                </button>
+            </form>
+
+            <div class="profile-divider"></div>
+
+            <div class="account-info">
+                <div>
+                    <strong>Account created</strong>
+                    <small>{{ request.user.date_joined|date:"d.m.Y" }}</small>
+                </div>
+
+                <div>
+                    <strong>Last login</strong>
+                    <small>
+                        {{ request.user.last_login|date:"d.m.Y H:i"|default:"First login" }}
+                    </small>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

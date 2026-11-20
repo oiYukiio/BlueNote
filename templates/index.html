@@ -1,0 +1,456 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueNote — Your Workspace</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="mobileSidebar">
+
+        <div class="logo">
+            <div class="logo-icon">B</div>
+            <span>BlueNote<span class="dot">.</span></span>
+        </div>
+
+        <div class="workspace-label">WORKSPACE</div>
+
+        <nav>
+            <a href="#dashboard" class="nav-item active">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="#tasks" class="nav-item">
+                <span>☑</span> My Tasks
+            </a>
+
+            <a href="#notes" class="nav-item">
+                <span>▤</span> Notes
+            </a>
+
+            <a href="{% url 'calendar' %}" class="nav-item">
+                <span>▦</span> Calendar
+            </a>
+
+            <a href="{% url 'analytics' %}" class="nav-item">
+                <span>◫</span> Analytics
+            </a>
+
+            <a href="{% url 'notifications' %}" class="nav-item">
+                <span>🔔 Уведомления</span>
+                {% if unread_notifications_count %}
+                <span class="notification-badge">
+                    {{ unread_notifications_count }}
+                </span>
+                {% endif %}
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="profile">
+                <a href="{% url 'profile' %}" class="profile profile-link">
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ request.user.username }}</strong>
+                        <small>My Profile →</small>
+                    </div>
+                </a>
+            </div>
+
+            <form action="{% url 'logout' %}" method="POST" style="margin-top: 15px;">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    ↪ Sign out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MOBILE OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <button
+                class="mobile-menu-button"
+                id="mobileMenuButton"
+                type="button"
+                aria-label="Открыть меню"
+                aria-expanded="false"
+                aria-controls="mobileSidebar"
+            >
+                ☰
+            </button>
+
+            <div>
+                <span class="breadcrumb">Workspace / Dashboard</span>
+                <h1>Dashboard</h1>
+            </div>
+
+            <div class="top-right">
+                <span class="status">
+                    <span class="status-dot"></span>
+                    All changes saved
+                </span>
+
+                <div class="top-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+            </div>
+
+        </header>
+
+        <!-- WELCOME -->
+        <section id="dashboard" class="welcome">
+
+            <div>
+                <span class="welcome-label">YOUR PERSONAL SPACE</span>
+
+                <h2>Make today <span>count.</span></h2>
+
+                <p>
+                    Organize your thoughts, manage your tasks and stay focused.
+                </p>
+            </div>
+
+            <div class="welcome-decoration">✦</div>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total tasks</span>
+                    <span class="stat-icon blue">☑</span>
+                </div>
+
+                <strong>{{ total_tasks }}</strong>
+                <small>All your tasks</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Completed</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+
+                <strong>{{ completed_tasks }}</strong>
+                <small>Successfully finished</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>In progress</span>
+                    <span class="stat-icon orange">◷</span>
+                </div>
+
+                <strong>{{ pending_tasks }}</strong>
+                <small>Waiting for you</small>
+            </div>
+
+        </section>
+
+        <!-- CONTENT GRID -->
+        <section class="content-grid">
+
+            <!-- TASKS -->
+            <div class="panel tasks-panel" id="tasks">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>My Tasks</h3>
+                        <p>Keep track of your daily goals</p>
+                    </div>
+
+                    <span class="count">{{ total_tasks }}</span>
+                </div>
+
+                <!-- ADD TASK FORM -->
+                <form action="{% url 'add_task' %}" method="POST" class="add-form pro-task-form">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="What needs to be done?"
+                        required
+                        maxlength="200"
+                    >
+
+                    <input
+                        type="text"
+                        name="description"
+                        placeholder="Description (optional)"
+                    >
+
+                    <div class="task-options">
+
+                        <select name="priority">
+                            <option value="low">Low priority</option>
+                            <option value="medium" selected>Medium priority</option>
+                            <option value="high">High priority</option>
+                        </select>
+
+                        <select name="category">
+                            <option value="study">Study</option>
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="other">Other</option>
+                        </select>
+
+                        <input type="date" name="deadline">
+
+                    </div>
+
+                    <button type="submit" class="add-button">
+                        + Add task
+                    </button>
+
+                </form>
+
+                <!-- TASK FILTER -->
+                <form method="GET" action="{% url 'home' %}" class="task-filter-form">
+
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search tasks..."
+                    >
+
+                    <select name="status">
+                        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>
+                            All tasks
+                        </option>
+
+                        <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>
+                            In progress
+                        </option>
+
+                        <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>
+                            Completed
+                        </option>
+                    </select>
+
+                    <select name="priority">
+                        <option value="all" {% if selected_priority == 'all' %}selected{% endif %}>
+                            All priorities
+                        </option>
+
+                        <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>
+                            Low
+                        </option>
+
+                        <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>
+                            Medium
+                        </option>
+
+                        <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>
+                            High
+                        </option>
+                    </select>
+
+                    <button type="submit" class="filter-button">
+                        Filter
+                    </button>
+
+                    <a href="{% url 'home' %}" class="reset-filter">
+                        Reset
+                    </a>
+
+                </form>
+
+                <!-- TASK LIST -->
+                <div class="task-list">
+
+                    {% for task in tasks %}
+
+                    <div class="task-item {% if task.completed %}completed{% endif %}">
+
+                        <form action="{% url 'complete_task' task.id %}" method="POST">
+                            {% csrf_token %}
+
+                            <button class="check-button" type="submit">
+                                {% if task.completed %}✓{% endif %}
+                            </button>
+                        </form>
+
+                        <div class="task-info">
+
+                            <strong>{{ task.title }}</strong>
+
+                            {% if task.description %}
+                                <small>{{ task.description }}</small>
+                            {% endif %}
+
+                            <div class="task-meta">
+
+                                <span class="priority-badge priority-{{ task.priority }}">
+                                    {{ task.get_priority_display }}
+                                </span>
+
+                                <span class="category-badge">
+                                    {{ task.get_category_display }}
+                                </span>
+
+                                {% if task.deadline %}
+                                    <span class="deadline-badge">
+                                        <span>◷</span>
+                                        {{ task.deadline|date:"d.m.Y" }}
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <form action="{% url 'delete_task' task.id %}" method="POST">
+                            {% csrf_token %}
+
+                            <button class="delete-button" type="submit" title="Delete">
+                                ×
+                            </button>
+                        </form>
+
+                    </div>
+
+                    {% empty %}
+
+                    <div class="empty-state">
+                        <span>✦</span>
+                        <p>No tasks yet</p>
+                        <small>Add your first task above!</small>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- NOTES -->
+            <div class="panel notes-panel" id="notes">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h3>Quick Notes</h3>
+                        <p>Save your important ideas</p>
+                    </div>
+
+                    <span class="note-icon">✎</span>
+
+                </div>
+
+                <!-- ADD NOTE -->
+                <form action="{% url 'add_note' %}" method="POST" class="note-form">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Note title..."
+                        required
+                        maxlength="200"
+                    >
+
+                    <textarea
+                        name="content"
+                        placeholder="Write something..."
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="add-button">
+                        + Save note
+                    </button>
+
+                </form>
+
+                <!-- NOTES LIST -->
+                <div class="notes-list">
+
+                    {% for note in notes %}
+
+                    <div class="note-card">
+
+                        <div class="note-card-heading">
+
+                            <strong>{{ note.title }}</strong>
+
+                            <form action="{% url 'delete_note' note.id %}" method="POST">
+                                {% csrf_token %}
+
+                                <button class="delete-button" type="submit">
+                                    ×
+                                </button>
+                            </form>
+
+                        </div>
+
+                        <p>{{ note.content }}</p>
+
+                        <small>{{ note.created_at|date:"d.m.Y H:i" }}</small>
+
+                    </div>
+
+                    {% empty %}
+
+                    <div class="empty-state">
+                        <span>✎</span>
+                        <p>No notes yet</p>
+                        <small>Your ideas will appear here.</small>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <span>© 2026 BlueNote</span>
+
+            <span>
+                Designed for productivity
+                <span class="footer-star">✦</span>
+            </span>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- MOBILE MENU SCRIPT -->
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

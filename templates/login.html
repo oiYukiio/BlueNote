@@ -1,0 +1,45 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — BlueNote</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+    <div class="auth-logo">B</div>
+    <h1>Welcome back<span>.</span></h1>
+    <p class="auth-subtitle">Sign in to continue to your workspace.</p>
+
+    <form method="POST" class="auth-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="auth-field">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="field-error">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="auth-button">Sign in</button>
+    </form>
+
+    <p class="auth-switch">
+        Don't have an account?
+        <a href="{% url 'register' %}">Create one</a>
+    </p>
+</div>
+
+</body>
+</html>

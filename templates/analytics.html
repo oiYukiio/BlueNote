@@ -1,0 +1,175 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | BlueNote</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="logo">Blue<span>Note</span></div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'home' %}" class="nav-item">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="{% url 'calendar' %}" class="nav-item">
+                <span>▦</span> Calendar
+            </a>
+            <a href="{% url 'analytics' %}" class="nav-item active">
+                <span>◫</span> Analytics
+            </a>
+            <a href="{% url 'profile' %}" class="nav-item">
+                <span>♙</span> Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'logout' %}" class="nav-item">
+                <span>↪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Analytics</h1>
+                <p class="subtitle">Your productivity overview</p>
+            </div>
+        </header>
+
+        <section class="analytics-stats">
+
+            <div class="stat-card">
+                <span class="stat-label">Total tasks</span>
+                <strong>{{ total_tasks }}</strong>
+                <span class="stat-icon">▦</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">Completed</span>
+                <strong>{{ completed_tasks }}</strong>
+                <span class="stat-icon">✓</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">In progress</span>
+                <strong>{{ pending_tasks }}</strong>
+                <span class="stat-icon">◷</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">Completion rate</span>
+                <strong>{{ completion_rate }}%</strong>
+                <span class="stat-icon">↗</span>
+            </div>
+
+        </section>
+
+        <section class="analytics-grid">
+
+            <div class="panel analytics-panel">
+                <h2>Task completion</h2>
+                <p class="panel-description">
+                    Your completed tasks percentage
+                </p>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width: {{ completion_rate }}%;">
+                    </div>
+                </div>
+
+                <div class="progress-labels">
+                    <span>{{ completed_tasks }} completed</span>
+                    <span>{{ pending_tasks }} remaining</span>
+                </div>
+            </div>
+
+            <div class="panel analytics-panel">
+                <h2>Categories</h2>
+                <p class="panel-description">
+                    Tasks by category
+                </p>
+
+                {% for category in categories %}
+                    <div class="chart-row">
+                        <div class="chart-heading">
+                            <span>{{ category.name }}</span>
+                            <span>{{ category.count }}</span>
+                        </div>
+
+                        <div class="chart-track">
+                            <div class="chart-fill"
+                                 style="width: {{ category.percentage }}%;">
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No category data yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="panel analytics-panel">
+                <h2>Priorities</h2>
+                <p class="panel-description">
+                    Your task priority distribution
+                </p>
+
+                {% for priority in priorities %}
+                    <div class="chart-row">
+                        <div class="chart-heading">
+                            <span>{{ priority.name }}</span>
+                            <span>{{ priority.count }}</span>
+                        </div>
+
+                        <div class="chart-track">
+                            <div class="chart-fill"
+                                 style="width: {{ priority.percentage }}%;">
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No priority data yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="panel analytics-panel">
+                <h2>Recent tasks</h2>
+                <p class="panel-description">
+                    Your latest five tasks
+                </p>
+
+                {% for task in recent_tasks %}
+                    <div class="recent-task">
+                        <div>
+                            <strong>{{ task.title }}</strong>
+                            <small>{{ task.get_category_display }}</small>
+                        </div>
+
+                        {% if task.completed %}
+                            <span class="recent-status done">Done</span>
+                        {% else %}
+                            <span class="recent-status pending">Pending</span>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p>No tasks yet. Create your first task!</p>
+                {% endfor %}
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

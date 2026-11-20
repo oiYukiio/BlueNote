@@ -1,0 +1,250 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueNote — Notifications</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar" id="mobileSidebar">
+
+        <div class="logo">
+            <div class="logo-icon">B</div>
+            <span>BlueNote<span class="dot">.</span></span>
+        </div>
+
+        <div class="workspace-label">WORKSPACE</div>
+
+        <nav>
+            <a href="{% url 'home' %}" class="nav-item">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="{% url 'home' %}#tasks" class="nav-item">
+                <span>☑</span> My Tasks
+            </a>
+
+            <a href="{% url 'home' %}#notes" class="nav-item">
+                <span>▤</span> Notes
+            </a>
+
+            <a href="{% url 'calendar' %}" class="nav-item">
+                <span>▦</span> Calendar
+            </a>
+
+            <a href="{% url 'analytics' %}" class="nav-item">
+                <span>◫</span> Analytics
+            </a>
+
+            <a href="{% url 'notifications' %}" class="nav-item active">
+                <span>🔔</span> Notifications
+                {% if unread_notifications_count %}
+                    <span class="notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <a href="{% url 'profile' %}" class="profile profile-link">
+                    <div class="avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <div>
+                        <strong>{{ request.user.username }}</strong>
+                        <small>My Profile →</small>
+                    </div>
+                </a>
+            </div>
+
+            <form action="{% url 'logout' %}" method="POST"
+                  style="margin-top: 15px;">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    ↪ Sign out
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <button
+                class="mobile-menu-button"
+                id="mobileMenuButton"
+                type="button"
+                aria-label="Открыть меню"
+                aria-expanded="false"
+                aria-controls="mobileSidebar"
+            >
+                ☰
+            </button>
+
+            <div>
+                <span class="breadcrumb">Workspace / Notifications</span>
+                <h1>Notifications</h1>
+            </div>
+
+            <div class="top-right">
+                <span class="status">
+                    <span class="status-dot"></span>
+                    All changes saved
+                </span>
+
+                <div class="top-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+            </div>
+
+        </header>
+
+        <section class="welcome">
+            <div>
+                <span class="welcome-label">STAY UPDATED</span>
+                <h2>Your <span>notifications.</span></h2>
+                <p>Everything important in one place.</p>
+            </div>
+            <div class="welcome-decoration">✦</div>
+        </section>
+
+        <section class="notification-section">
+
+            <div class="notification-header">
+                <div>
+                    <h3>All notifications</h3>
+                    <p>
+                        {{ unread_count }} unread notification{{ unread_count|pluralize }}
+                    </p>
+                </div>
+
+                <div class="notification-actions">
+
+                    {% if unread_count %}
+                    <form method="POST"
+                          action="{% url 'mark_all_notifications_read' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="notification-action-button">
+                            Mark all as read
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if notifications %}
+                    <form method="POST"
+                          action="{% url 'delete_all_notifications' %}"
+                          onsubmit="return confirm('Delete all notifications?');">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="notification-delete-all">
+                            Clear all
+                        </button>
+                    </form>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="notification-list">
+
+                {% for notification in notifications %}
+
+                <article class="notification-item
+                    {% if not notification.is_read %}unread{% endif %}">
+
+                    <div class="notification-icon
+                        notification-{{ notification.notification_type }}">
+
+                        {% if notification.notification_type == 'deadline' %}
+                            ◷
+                        {% elif notification.notification_type == 'overdue' %}
+                            !
+                        {% else %}
+                            ✦
+                        {% endif %}
+
+                    </div>
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+                            <h4>{{ notification.title }}</h4>
+
+                            {% if not notification.is_read %}
+                                <span class="unread-indicator"></span>
+                            {% endif %}
+                        </div>
+
+                        <p>{{ notification.message }}</p>
+
+                        <small>
+                            {{ notification.created_at|date:"d.m.Y H:i" }}
+                        </small>
+
+                        <div class="notification-item-actions">
+
+                            {% if not notification.is_read %}
+                            <form method="POST"
+                                  action="{% url 'mark_notification_read' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit">
+                                    Mark as read
+                                </button>
+                            </form>
+                            {% endif %}
+
+                            <form method="POST"
+                                  action="{% url 'delete_notification' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="notification-remove">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                {% empty %}
+
+                <div class="notification-empty">
+                    <span>🔔</span>
+                    <h3>You're all caught up!</h3>
+                    <p>There are no notifications yet.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <footer>
+            <span>© 2026 BlueNote</span>
+            <span>
+                Designed for productivity
+                <span class="footer-star">✦</span>
+            </span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>
